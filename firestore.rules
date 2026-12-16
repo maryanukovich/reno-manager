@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// RenoManager (лабораторна №6): кожен користувач бачить і змінює лише власні дані.
+// Структура: users/{uid} та підколекції projects, rooms, tasks, expenses,
+// materials, photos. Доступ мають тільки автентифіковані власники документів.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- допоміжні функції ----
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function txt(v, maxLen) {
+      return v is string && v.size() > 0 && v.size() <= maxLen;
+    }
+    function textOrEmpty(v) {
+      return v is string && v.size() <= 2000;
+    }
+    function dateText(v) {
+      return v is string && v.size() >= 10 && v.size() <= 40;
+    }
+    function nullOrText(v) {
+      return v == null || (v is string && v.size() > 0 && v.size() <= 200);
+    }
+
+    // ---- перевірка структури документів ----
+    function validProject(d, id) {
+      return d.id == id && txt(d.name, 200) && textOrEmpty(d.description)
+        && textOrEmpty(d.address) && dateText(d.startDate) && dateText(d.endDate)
+        && d.budget is number && d.budget >= 0;
+    }
+    function validRoom(d, id) {
+      return d.id == id && txt(d.projectId, 200) && txt(d.name, 200)
+        && txt(d.type, 100) && textOrEmpty(d.description)
+        && d.area is number && d.area > 0;
+    }
+    function validTask(d, id) {
+      return d.id == id && txt(d.projectId, 200) && txt(d.roomId, 200)
+        && txt(d.title, 200) && textOrEmpty(d.description) && txt(d.stage, 100)
+        && dateText(d.startDate) && dateText(d.endDate)
+        && d.status in ['planned', 'inProgress', 'done'];
+    }
+    function validExpense(d, id) {
+      return d.id == id && txt(d.projectId, 200) && txt(d.title, 200)
+        && textOrEmpty(d.description) && txt(d.category, 100)
+        && d.amount is number && d.amount > 0 && dateText(d.date)
+        && nullOrText(d.taskId);
+    }
+    function validMaterial(d, id) {
+      return d.id == id && txt(d.projectId, 200) && txt(d.name, 200)
+        && txt(d.unit, 50) && d.quantity is number && d.quantity > 0
+        && d.price is number && d.price >= 0;
+    }
+    // Фото пов’язане або з приміщенням, або з роботою (рівно одне з двох).
+    function validPhoto(d, id) {
+      return d.id == id && txt(d.projectId, 200)
+        && nullOrText(d.roomId) && nullOrText(d.taskId)
+        && ((d.roomId == null) != (d.taskId == null))
+        && txt(d.fileName, 300) && txt(d.url, 2000) && d.url.matches('https://.*')
+        && txt(d.storagePath, 500) && dateText(d.uploadedAt);
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /projects/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validProject(request.resource.data, id);
+      }
+      match /rooms/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validRoom(request.resource.data, id);
+      }
+      match /tasks/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validTask(request.resource.data, id);
+      }
+      match /expenses/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validExpense(request.resource.data, id);
+      }
+      match /materials/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validMaterial(request.resource.data, id);
+      }
+      match /photos/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validPhoto(request.resource.data, id);
+      }
+    }
+
+    // Усе інше заборонено.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
