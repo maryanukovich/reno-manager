@@ -6,10 +6,19 @@
 №3 — «Створення базової структури застосунку та основних екранів відповідно до розробленого дизайну»;  
 №4 — «Реалізація автентифікації та інтеграція з Firebase»;
 №5 — «Робота з локальними даними та керування станом»;  
-№6 — «Синхронізація даних із хмарним сховищем. Робота з файлами та медіа».  
+№6 — «Синхронізація даних із хмарним сховищем. Робота з файлами та медіа»;  
+№7 — «Налаштування середовищ та CI/CD для тестування та розгортання застосунку».  
 Виконавець: Надорожняк Мар’яна, група ПЗ-35. Національний університет «Львівська політехніка».
 
 > **Статус.** Автентифікація працює через Firebase Authentication (email/пароль). Дані проєктів, приміщень, робіт, витрат, матеріалів і метадані фотографій зберігаються в **Cloud Firestore** окремо для кожного користувача; файли фотографій лежать у **Supabase Storage**. Локально (SharedPreferences) лишаються лише налаштування інтерфейсу: поточний проєкт і способи сортування. Перші дані нового користувача створюються із зразка `lib/data/seed_data.dart`.
+
+## Лабораторна №7: що додано
+
+- **Два середовища (Web):** `config/dev.json` і `config/prod.json` (параметри `APP_ENV`, `APP_NAME`, `ENABLE_LOGGING`) і `--dart-define-from-file`. Відмінності: назва вкладки, стрічка DEV, рядок «Середовище» в профілі, логування (`appLog`), `environment` у Sentry.
+- **CI/CD:** `.github/workflows/ci.yml` (GitHub Actions): аналіз і тести на кожен push/PR; збірка Web із потрібною конфігурацією; артефакт збірки; розгортання у Firebase Hosting (`main` → live, `develop` → канал dev).
+- `firebase.json` (Hosting + правила Firestore), тест `app_config_test.dart`.
+
+**Налаштування середовищ, GitHub і Hosting: [docs/LAB7_SETUP.md](docs/LAB7_SETUP.md).**
 
 ## Лабораторна №6: що додано
 
@@ -107,7 +116,7 @@ flutter create . --platforms=web --project-name reno_manager
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d chrome --dart-define-from-file=env.json   # ключі Supabase і Sentry (див. env.example.json)
+flutter run -d chrome --dart-define-from-file=config/dev.json --dart-define-from-file=env.json   # dev; для prod: config/prod.json (ключі в env.json, див. env.example.json)
 ```
 
 Збірка для вебу: `flutter build web`.

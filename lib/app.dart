@@ -26,6 +26,7 @@ import 'state/auth_notifier.dart';
 import 'state/auth_status_scope.dart';
 import 'state/photo_upload_notifier.dart';
 import 'state/renovation_store.dart';
+import 'core/config/app_config.dart';
 
 /// Кореневий віджет застосунку RenoManager.
 ///
@@ -184,7 +185,7 @@ class _RenoManagerAppState extends State<RenoManagerApp> {
         ChangeNotifierProvider<PhotoUploadNotifier>.value(value: _photoNotifier),
       ],
       child: MaterialApp(
-        title: 'RenoManager',
+        title: AppConfig.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
         themeMode: ThemeMode.dark,
@@ -195,6 +196,14 @@ class _RenoManagerAppState extends State<RenoManagerApp> {
         onGenerateInitialRoutes: (initialRoute) =>
             [_onGenerateRoute(RouteSettings(name: initialRoute))],
         onGenerateRoute: _onGenerateRoute,
+        // У середовищі dev у кутку показується стрічка DEV, у prod її немає.
+        builder: (context, child) => AppConfig.isProduction
+            ? child!
+            : Banner(
+                message: 'DEV',
+                location: BannerLocation.bottomEnd,
+                child: child!,
+              ),
       ),
     );
   }

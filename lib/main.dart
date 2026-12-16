@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,7 +23,7 @@ Future<void> main() async {
   await SentryFlutter.init(
     (options) {
       options.dsn = AppConfig.sentryDsn;
-      options.environment = kReleaseMode ? 'production' : 'development';
+      options.environment = AppConfig.appEnv;
     },
     appRunner: _startApp,
   );

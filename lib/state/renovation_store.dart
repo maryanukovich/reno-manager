@@ -13,6 +13,7 @@ import '../models/renovation_settings.dart';
 import '../models/repair_project.dart';
 import '../models/repair_task.dart';
 import '../models/room.dart';
+import '../core/config/app_logger.dart';
 
 /// Стан завантаження даних.
 enum DataStatus { idle, loading, ready, error }
@@ -139,7 +140,7 @@ class RenovationStore extends ChangeNotifier {
       _status = DataStatus.ready;
     } catch (error) {
       if (_uid != uid) return;
-      debugPrint('RenovationStore load error: $error');
+      appLog('RenovationStore load error: $error');
       _status = DataStatus.error;
       _errorMessage = 'Не вдалося завантажити дані з хмари.';
     }
@@ -166,7 +167,7 @@ class RenovationStore extends ChangeNotifier {
       _status = DataStatus.ready;
       _errorMessage = null;
     } catch (error) {
-      debugPrint('RenovationStore reset error: $error');
+      appLog('RenovationStore reset error: $error');
       _status = DataStatus.error;
       _errorMessage = 'Не вдалося скинути дані.';
     }
@@ -387,7 +388,7 @@ class RenovationStore extends ChangeNotifier {
     try {
       await _settingsRepository.saveSettings(uid, next);
     } catch (error) {
-      debugPrint('RenovationStore settings error: $error');
+      appLog('RenovationStore settings error: $error');
     }
   }
 
@@ -423,7 +424,7 @@ class RenovationStore extends ChangeNotifier {
       try {
         await _settingsRepository.saveSettings(uid, settings);
       } catch (error) {
-        debugPrint('RenovationStore settings error: $error');
+        appLog('RenovationStore settings error: $error');
       }
     }
     notifyListeners();
@@ -437,7 +438,7 @@ class RenovationStore extends ChangeNotifier {
       _data = data;
       notifyListeners();
     } catch (error) {
-      debugPrint('RenovationStore resync error: $error');
+      appLog('RenovationStore resync error: $error');
     }
   }
 
@@ -449,7 +450,7 @@ class RenovationStore extends ChangeNotifier {
       try {
         await storage.delete(path);
       } catch (error) {
-        debugPrint('RenovationStore file delete error: $error');
+        appLog('RenovationStore file delete error: $error');
       }
     }
   }

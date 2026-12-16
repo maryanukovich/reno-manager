@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "production",
+  "APP_NAME": "RenoManager",
+  "ENABLE_LOGGING": "false"
+}

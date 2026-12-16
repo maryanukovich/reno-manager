@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "development",
+  "APP_NAME": "RenoManager DEV",
+  "ENABLE_LOGGING": "true"
+}

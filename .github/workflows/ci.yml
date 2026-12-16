@@ -1,0 +1,84 @@
+# CI/CD для RenoManager (лабораторна робота №7).
+#  - кожен push і pull request: аналіз коду й тести;
+#  - push у develop: збірка Web із конфігурацією dev + прев'ю-канал Firebase Hosting;
+#  - push у main: збірка Web із конфігурацією prod + розгортання на Firebase Hosting;
+#  - ручний запуск (workflow_dispatch): вибір середовища dev або prod.
+name: CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Середовище збірки'
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+jobs:
+  test:
+    name: Аналіз і тести
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  build-deploy:
+    name: Збірка Web і розгортання
+    needs: test
+    # Збірка й розгортання не виконуються для pull request із форків (немає доступу до Secrets).
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: ${{ (github.ref == 'refs/heads/main' || inputs.environment == 'prod') && 'prod' || 'dev' }}
+    env:
+      # Конфігурація середовища: main або ручний вибір prod -> prod, інакше dev.
+      APP_ENV_FILE: ${{ (github.ref == 'refs/heads/main' || inputs.environment == 'prod') && 'config/prod.json' || 'config/dev.json' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+
+      - name: Збірка Flutter Web (${{ env.APP_ENV_FILE }})
+        run: |
+          flutter build web --release \
+            --dart-define-from-file=${{ env.APP_ENV_FILE }} \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_KEY=${{ secrets.SUPABASE_KEY }} \
+            --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }}
+
+      - name: Зберегти артефакт збірки
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-${{ github.sha }}
+          path: build/web
+          retention-days: 14
+
+      - name: Розгортання у Firebase Hosting (live, main або prod)
+        if: github.ref == 'refs/heads/main' || inputs.environment == 'prod'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          channelId: live
+
+      - name: Розгортання у Firebase Hosting (прев'ю-канал dev)
+        if: github.ref != 'refs/heads/main' && inputs.environment != 'prod'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          channelId: dev
+          expires: 7d

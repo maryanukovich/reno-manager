@@ -2,6 +2,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'analytics_service.dart';
+import '../../core/config/app_logger.dart';
 
 /// Firebase Analytics: події входу, реєстрації, змін профілю та перегляди екранів.
 class FirebaseAnalyticsService implements AnalyticsService {
@@ -15,7 +16,7 @@ class FirebaseAnalyticsService implements AnalyticsService {
     try {
       await action();
     } catch (error) {
-      debugPrint('Analytics error: $error');
+      appLog('Analytics error: $error');
     }
   }
 

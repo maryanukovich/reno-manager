@@ -4,6 +4,7 @@ import '../core/media/photo_picker.dart';
 import '../data/storage/file_storage_repository.dart';
 import 'auth_notifier.dart' show OperationStatus;
 import 'renovation_store.dart';
+import '../core/config/app_logger.dart';
 
 /// Менеджер стану додавання та видалення фотографій.
 ///
@@ -72,10 +73,10 @@ class PhotoUploadNotifier extends ChangeNotifier {
     } on PhotoException catch (error) {
       return _fail(error.message);
     } on StorageException catch (error) {
-      debugPrint('PhotoUploadNotifier upload error: $error');
+      appLog('PhotoUploadNotifier upload error: $error');
       return _fail('Не вдалося завантажити файл у хмарне сховище.');
     } catch (error) {
-      debugPrint('PhotoUploadNotifier error: $error');
+      appLog('PhotoUploadNotifier error: $error');
       return _fail('Не вдалося зберегти фото. Перевірте з’єднання й спробуйте ще раз.');
     }
   }
@@ -93,7 +94,7 @@ class PhotoUploadNotifier extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (error) {
-      debugPrint('PhotoUploadNotifier delete error: $error');
+      appLog('PhotoUploadNotifier delete error: $error');
       return _fail('Не вдалося видалити фото.');
     }
   }

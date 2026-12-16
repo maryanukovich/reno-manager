@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/layout/app_shell.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
@@ -206,6 +207,14 @@ class ProfileScreen extends StatelessWidget {
                     'Діагностика',
                     style: textTheme.titleSmall
                         ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Середовище: ${AppConfig.appEnv} · логування: '
+                    '${AppConfig.enableLogging ? 'увімкнено' : 'вимкнено'}',
+                    key: const Key('env-info'),
+                    style: textTheme.bodySmall
+                        ?.copyWith(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 4),
                   Text(
