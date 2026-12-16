@@ -37,14 +37,14 @@ class SyncBanner extends StatelessWidget {
                       size: 18, color: color),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(text!,
+                    child: Text(text,
                         style: Theme.of(context).textTheme.bodySmall),
                   ),
                   if (isError)
-                    IconButton(
+                    const IconButton(
                       tooltip: 'Закрити',
                       visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.close, size: 18),
+                      icon: Icon(Icons.close, size: 18),
                       onPressed: SyncStatus.clearError,
                     ),
                 ],
